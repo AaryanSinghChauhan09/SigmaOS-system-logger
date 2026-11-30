@@ -1,16 +1,13 @@
 # SigmaOS-system-logger
 
-System logger for SigmaOS
+SigmaOS component: **system-logger**.
 
-- **Category:** Utilities
-- **Engine:** logger
-- **Language:** Rust
+## Overview
+System logger for SigmaOS.
 
-## Build & Test
+## Commands
 
-```sh
-cargo build
-cargo test
-```
+`sigmaos-system-logger` — System logger.
 
-Part of the SigmaOS multi-repository component ecosystem.
+- add/list/clear/path
+- State persists under `$XDG_STATE_HOME/sigmaos/`.
