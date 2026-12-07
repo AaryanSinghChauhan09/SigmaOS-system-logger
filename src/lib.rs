@@ -312,10 +312,7 @@ impl LogConfig {
 
     /// Lists log entries by level.
     pub fn list_entries_by_level(&self, level: &LogLevel) -> Vec<&LogEntry> {
-        self.entries
-            .iter()
-            .filter(|e| &e.level == level)
-            .collect()
+        self.entries.iter().filter(|e| &e.level == level).collect()
     }
 
     /// Lists log entries by category.
@@ -328,10 +325,7 @@ impl LogConfig {
 
     /// Lists log entries by source.
     pub fn list_entries_by_source(&self, source: &str) -> Vec<&LogEntry> {
-        self.entries
-            .iter()
-            .filter(|e| e.source == source)
-            .collect()
+        self.entries.iter().filter(|e| e.source == source).collect()
     }
 
     /// Searches log entries by message content.
@@ -398,34 +392,65 @@ impl SystemLogger {
     }
 
     /// Logs a message.
-    pub fn log(&mut self, level: LogLevel, category: LogCategory, source: String, message: String) -> Result<(), LogError> {
+    pub fn log(
+        &mut self,
+        level: LogLevel,
+        category: LogCategory,
+        source: String,
+        message: String,
+    ) -> Result<(), LogError> {
         let entry = LogEntry::new(level, category, source, message);
         self.config.add_entry(entry)?;
         Ok(())
     }
 
     /// Logs a debug message.
-    pub fn debug(&mut self, category: LogCategory, source: String, message: String) -> Result<(), LogError> {
+    pub fn debug(
+        &mut self,
+        category: LogCategory,
+        source: String,
+        message: String,
+    ) -> Result<(), LogError> {
         self.log(LogLevel::Debug, category, source, message)
     }
 
     /// Logs an info message.
-    pub fn info(&mut self, category: LogCategory, source: String, message: String) -> Result<(), LogError> {
+    pub fn info(
+        &mut self,
+        category: LogCategory,
+        source: String,
+        message: String,
+    ) -> Result<(), LogError> {
         self.log(LogLevel::Info, category, source, message)
     }
 
     /// Logs a warning message.
-    pub fn warn(&mut self, category: LogCategory, source: String, message: String) -> Result<(), LogError> {
+    pub fn warn(
+        &mut self,
+        category: LogCategory,
+        source: String,
+        message: String,
+    ) -> Result<(), LogError> {
         self.log(LogLevel::Warn, category, source, message)
     }
 
     /// Logs an error message.
-    pub fn error(&mut self, category: LogCategory, source: String, message: String) -> Result<(), LogError> {
+    pub fn error(
+        &mut self,
+        category: LogCategory,
+        source: String,
+        message: String,
+    ) -> Result<(), LogError> {
         self.log(LogLevel::Error, category, source, message)
     }
 
     /// Logs a fatal message.
-    pub fn fatal(&mut self, category: LogCategory, source: String, message: String) -> Result<(), LogError> {
+    pub fn fatal(
+        &mut self,
+        category: LogCategory,
+        source: String,
+        message: String,
+    ) -> Result<(), LogError> {
         self.log(LogLevel::Fatal, category, source, message)
     }
 
@@ -500,7 +525,10 @@ mod tests {
     fn test_log_category_parsing() {
         assert_eq!(LogCategory::from_str("system"), LogCategory::System);
         assert_eq!(LogCategory::from_str("kernel"), LogCategory::Kernel);
-        assert_eq!(LogCategory::from_str("custom"), LogCategory::Custom("custom".to_string()));
+        assert_eq!(
+            LogCategory::from_str("custom"),
+            LogCategory::Custom("custom".to_string())
+        );
     }
 
     #[test]
@@ -608,9 +636,30 @@ mod tests {
     #[test]
     fn test_list_entries_by_level() {
         let mut config = LogConfig::new();
-        config.add_entry(LogEntry::new(LogLevel::Info, LogCategory::System, "test".to_string(), "Info".to_string())).unwrap();
-        config.add_entry(LogEntry::new(LogLevel::Error, LogCategory::System, "test".to_string(), "Error".to_string())).unwrap();
-        config.add_entry(LogEntry::new(LogLevel::Info, LogCategory::System, "test".to_string(), "Info2".to_string())).unwrap();
+        config
+            .add_entry(LogEntry::new(
+                LogLevel::Info,
+                LogCategory::System,
+                "test".to_string(),
+                "Info".to_string(),
+            ))
+            .unwrap();
+        config
+            .add_entry(LogEntry::new(
+                LogLevel::Error,
+                LogCategory::System,
+                "test".to_string(),
+                "Error".to_string(),
+            ))
+            .unwrap();
+        config
+            .add_entry(LogEntry::new(
+                LogLevel::Info,
+                LogCategory::System,
+                "test".to_string(),
+                "Info2".to_string(),
+            ))
+            .unwrap();
 
         let info_entries = config.list_entries_by_level(&LogLevel::Info);
         assert_eq!(info_entries.len(), 2);
@@ -622,8 +671,22 @@ mod tests {
     #[test]
     fn test_search_entries() {
         let mut config = LogConfig::new();
-        config.add_entry(LogEntry::new(LogLevel::Info, LogCategory::System, "test".to_string(), "Authentication failed".to_string())).unwrap();
-        config.add_entry(LogEntry::new(LogLevel::Info, LogCategory::System, "test".to_string(), "System started".to_string())).unwrap();
+        config
+            .add_entry(LogEntry::new(
+                LogLevel::Info,
+                LogCategory::System,
+                "test".to_string(),
+                "Authentication failed".to_string(),
+            ))
+            .unwrap();
+        config
+            .add_entry(LogEntry::new(
+                LogLevel::Info,
+                LogCategory::System,
+                "test".to_string(),
+                "System started".to_string(),
+            ))
+            .unwrap();
 
         let results = config.search_entries("Authentication");
         assert_eq!(results.len(), 1);
@@ -647,11 +710,41 @@ mod tests {
         // Set min level to Debug to capture all messages
         logger.config.set_min_level(LogLevel::Debug);
 
-        logger.debug(LogCategory::System, "test".to_string(), "Debug message".to_string()).unwrap();
-        logger.info(LogCategory::System, "test".to_string(), "Info message".to_string()).unwrap();
-        logger.warn(LogCategory::System, "test".to_string(), "Warning message".to_string()).unwrap();
-        logger.error(LogCategory::System, "test".to_string(), "Error message".to_string()).unwrap();
-        logger.fatal(LogCategory::System, "test".to_string(), "Fatal message".to_string()).unwrap();
+        logger
+            .debug(
+                LogCategory::System,
+                "test".to_string(),
+                "Debug message".to_string(),
+            )
+            .unwrap();
+        logger
+            .info(
+                LogCategory::System,
+                "test".to_string(),
+                "Info message".to_string(),
+            )
+            .unwrap();
+        logger
+            .warn(
+                LogCategory::System,
+                "test".to_string(),
+                "Warning message".to_string(),
+            )
+            .unwrap();
+        logger
+            .error(
+                LogCategory::System,
+                "test".to_string(),
+                "Error message".to_string(),
+            )
+            .unwrap();
+        logger
+            .fatal(
+                LogCategory::System,
+                "test".to_string(),
+                "Fatal message".to_string(),
+            )
+            .unwrap();
 
         assert_eq!(logger.list_entries().len(), 5);
     }
@@ -663,7 +756,13 @@ mod tests {
         let export_path = temp_dir.path().join("exported.log");
         let mut logger = SystemLogger::new(config_path).unwrap();
 
-        logger.info(LogCategory::System, "test".to_string(), "Test message".to_string()).unwrap();
+        logger
+            .info(
+                LogCategory::System,
+                "test".to_string(),
+                "Test message".to_string(),
+            )
+            .unwrap();
         logger.export_logs(export_path.to_str().unwrap()).unwrap();
 
         // Create new logger and import

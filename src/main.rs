@@ -1,4 +1,4 @@
-use sigmaos_system_logger::{SystemLogger, LogLevel, LogCategory, LogFileConfig};
+use sigmaos_system_logger::{LogCategory, LogFileConfig, LogLevel, SystemLogger};
 use std::path::PathBuf;
 use std::process;
 
@@ -43,7 +43,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let result = match args[1].as_str() {
         "log" => {
             if args.len() < 6 {
-                eprintln!("Usage: {} log <level> <category> <source> <message>", args[0]);
+                eprintln!(
+                    "Usage: {} log <level> <category> <source> <message>",
+                    args[0]
+                );
                 process::exit(1);
             }
             let level = match LogLevel::from_str(&args[2]) {
