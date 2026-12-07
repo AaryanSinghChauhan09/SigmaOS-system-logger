@@ -486,24 +486,56 @@ impl SystemLogger {
     }
 
     /// Imports logs from a file.
+    ///
+    /// Lines matching `LogEntry::format()` output
+    /// (`[ts] [LEVEL] [CATEGORY] source: message`) are parsed back into
+    /// their original fields, including timestamp. Non-matching lines
+    /// are imported verbatim as `Info`/`System` entries.
     pub fn import_logs(&mut self, path: &str) -> Result<usize, LogError> {
         let content = fs::read_to_string(path)?;
         let mut count = 0;
         for line in content.lines() {
-            // Parse log line (simplified - in real implementation would parse properly)
-            if !line.is_empty() {
-                let entry = LogEntry::new(
+            if line.is_empty() {
+                continue;
+            }
+            let mut entry = match parse_log_line(line) {
+                Some(parsed) => parsed,
+                None => LogEntry::new(
                     LogLevel::Info,
                     LogCategory::System,
                     "import".to_string(),
                     line.to_string(),
-                );
-                self.config.add_entry(entry)?;
-                count += 1;
-            }
+                ),
+            };
+            entry.id = format!("import-{}", count);
+            self.config.add_entry(entry)?;
+            count += 1;
         }
         Ok(count)
     }
+}
+
+/// Parse a line produced by [`LogEntry::format`] back into a
+/// [`LogEntry`]. Returns `None` for lines that do not match the
+/// format.
+fn parse_log_line(line: &str) -> Option<LogEntry> {
+    // [YYYY-MM-DD HH:MM:SS.mmm UTC] [LEVEL] [CATEGORY] source: message
+    let rest = line.strip_prefix('[')?;
+    let (ts_str, rest) = rest.split_once("] [")?;
+    let (level_str, rest) = rest.split_once("] [")?;
+    let (cat_str, rest) = rest.split_once("] ")?;
+    let (source, message) = rest.split_once(": ")?;
+
+    let timestamp = DateTime::parse_from_str(ts_str, "%Y-%m-%d %H:%M:%S%.3f UTC")
+        .ok()
+        .map(|dt| dt.with_timezone(&Utc))
+        .unwrap_or_else(Utc::now);
+
+    let level = LogLevel::from_str(level_str)?;
+    let category = LogCategory::from_str(cat_str);
+    let mut entry = LogEntry::new(level, category, source.to_string(), message.to_string());
+    entry.timestamp = timestamp;
+    Some(entry)
 }
 
 #[cfg(test)]
@@ -529,6 +561,42 @@ mod tests {
             LogCategory::from_str("custom"),
             LogCategory::Custom("custom".to_string())
         );
+    }
+
+    #[test]
+    fn test_import_logs_roundtrip() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("logs.txt");
+
+        // Build a file with one formatted line and one raw line.
+        let entry = LogEntry::new(
+            LogLevel::Warn,
+            LogCategory::Kernel,
+            "kmod".to_string(),
+            "ring buffer wrap".to_string(),
+        );
+        let content = format!("{}\nraw unstructured line\n", entry.format());
+        fs::write(&path, content).unwrap();
+
+        let cfg_path = dir.path().join("logger.json");
+        let mut logger = SystemLogger::new(cfg_path).unwrap();
+        let n = logger.import_logs(path.to_str().unwrap()).unwrap();
+        assert_eq!(n, 2);
+
+        let entries = logger.list_entries();
+        let parsed = entries
+            .iter()
+            .find(|e| e.source == "kmod")
+            .expect("parsed entry missing");
+        assert_eq!(parsed.level, LogLevel::Warn);
+        assert_eq!(parsed.category, LogCategory::Kernel);
+        assert_eq!(parsed.message, "ring buffer wrap");
+
+        let raw = entries
+            .iter()
+            .find(|e| e.source == "import")
+            .expect("raw entry missing");
+        assert_eq!(raw.message, "raw unstructured line");
     }
 
     #[test]
