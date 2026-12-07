@@ -45,6 +45,9 @@ impl LogLevel {
     }
 
     /// Parses a log level from string.
+    // Returns Option (not Result) and accepts aliases like "WARNING",
+    // so the std FromStr trait does not fit.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Option<Self> {
         match s.to_uppercase().as_str() {
             "DEBUG" => Some(LogLevel::Debug),
@@ -88,6 +91,9 @@ impl LogCategory {
     }
 
     /// Parses a log category from string.
+    // Returns Self (unknown names become Custom), so the std FromStr
+    // trait does not fit.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Self {
         match s.to_lowercase().as_str() {
             "system" => LogCategory::System,
