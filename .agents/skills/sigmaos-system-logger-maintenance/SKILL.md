@@ -1,6 +1,6 @@
 ---
 name: sigmaos-system-logger-maintenance
-description: Maintain SigmaOS-system-logger (system): System logger for SigmaOS
+description: "Maintain SigmaOS-system-logger (system): System logger for SigmaOS"
 ---
 
 # SigmaOS-system-logger Maintenance & Parity Skill
