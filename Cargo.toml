@@ -3,7 +3,7 @@ name = "sigmaos_system_logger"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: system-logger"
+description = "System logger for SigmaOS"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
