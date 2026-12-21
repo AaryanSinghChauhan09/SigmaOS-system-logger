@@ -4,7 +4,7 @@ System logger for SigmaOS
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-system-logger`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
