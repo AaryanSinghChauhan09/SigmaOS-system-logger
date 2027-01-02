@@ -1,6 +1,7 @@
 ## SigmaOS-system-logger
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-system-logger — Development Plan
 - [system-logger_Wiki](system-logger_Wiki.md) — SigmaOS-system-logger Component Wiki
 
 ## Fleet
