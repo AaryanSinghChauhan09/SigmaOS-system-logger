@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use sigmaos_system_logger::{LogCategory, LogFileConfig, LogLevel, SystemLogger};
 use std::path::PathBuf;
 use std::process;
